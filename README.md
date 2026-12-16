@@ -8,6 +8,8 @@ Turn any photo into dot art in your browser. **dots** rebuilds a picture from th
 
 ![Voronoi Stippling Art Generator with the example photo rendered as dot art](screenshot.png)
 
+![dots demo: the example photo rendering into dot art](demo.gif)
+
 ## Features
 
 - **Use your own image** - upload a photo (`image/*`).
