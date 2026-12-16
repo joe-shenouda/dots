@@ -4,6 +4,8 @@ Turn any photo into dot art in your browser. **dots** rebuilds a picture from th
 
 **Live demo:** https://joe-shenouda.github.io/dots/
 
+![Voronoi Stippling Art Generator with the example photo rendered as dot art](screenshot.png)
+
 ## Features
 
 - **Use your own image** - upload a photo (`image/*`).
@@ -16,8 +18,11 @@ Turn any photo into dot art in your browser. **dots** rebuilds a picture from th
   | Iterations | 10 - 200 | 30 | Relaxation passes that settle the dots |
   | Point size | 0.5 - 5 | 1.5 | Radius of each rendered dot |
 
-- **Start Processing** - generates the stippled version on a canvas.
+- **Style presets** - **Balanced** (40 / 30 / 1.5), **Fine detail** (18 / 60 / 1.1) and **Bold dots** (90 / 24 / 2.4) set the three parameters in one click; the active preset is highlighted and exposed with `aria-pressed`.
+- **Large uploads are clamped** - uploaded images are scaled to fit 800x600 before processing so a 12-megapixel photo cannot freeze the tab.
+- **Start Processing** - generates the stippled version on a canvas; the progress line is a live region (`aria-live`) for screen readers.
 - **Download Image** - exports the result as an image you can keep.
+- **Runs offline** - D3 delaunay is vendored in `vendor/` (no CDN requests); the page loads only the example photo from the network.
 
 ## Usage
 
@@ -36,16 +41,29 @@ Turn any photo into dot art in your browser. **dots** rebuilds a picture from th
 
 ## Tech
 
-- Single self-contained `index.html`; open it from disk or host it on any static host.
-- Vanilla JavaScript, HTML canvas and the D3 library (D3 Observable Framework) - no build step and no server.
+- `index.html` + `helpers.js` + vendored `vendor/d3-delaunay.v6.min.js`; open `index.html` from disk or host it on any static host.
+- Vanilla JavaScript, HTML canvas, a blob Web Worker for the stippling loop and D3 delaunay - no build step and no server.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole app: UI, styles and the stippling algorithm |
+| `index.html` | The app: UI, styles and the stippling algorithm |
+| `helpers.js` | Size clamping and style presets (unit tested) |
+| `vendor/d3-delaunay.v6.min.js` | Vendored D3 delaunay library (v6) |
+| `tests/index.test.mjs` | Node test suite |
+| `.github/workflows/ci.yml` | Lint + tests on every push |
 | `LICENSE` | MIT |
 | `README.md` | This file |
+
+## Tests and CI
+
+```bash
+npm run lint   # node --check helpers.js
+npm test       # node --test tests/*.test.mjs
+```
+
+The tests check the 800x600 dimension clamping (no upscaling, zero/invalid input), the three presets and their ranges, that no external d3js.org CDN reference remains, that every control/preset/accessibility attribute exists in `index.html`, and that the inline scripts parse.
 
 ## Credits
 

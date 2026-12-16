@@ -1,0 +1,11 @@
+{
+  "name": "dots",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Voronoi stippling dot-art generator: turn photos into dot art in the browser.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "lint": "node --check helpers.js"
+  },
+  "license": "MIT"
+}

@@ -154,6 +154,12 @@
     header h1 {
       animation: glow 1s infinite alternate;
     }
+      #presets { margin: 0 0 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .preset-btn { padding: 8px 14px; font-size: 0.95em; border: 2px solid #ff0066; background: #fff; color: #ff0066; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .preset-btn.active, .preset-btn[aria-pressed="true"] { background: #ff0066; color: #fff; }
+    .preset-btn:focus-visible, #controls button:focus-visible, #download-image:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
+    #download-link { margin: 10px 0 30px; }
+    #download-image { color: #ff0066; font-weight: bold; }
   </style>
 </head>
 <body>
@@ -190,19 +196,26 @@
         <input type="number" id="point-size" value="1.5" step="0.1" min="0.5" max="5">
       </div>
     </div>
-    <div id="progress"></div>
-    <div id="progress-bar-container">
-      <progress id="progress-bar" value="0" max="100"></progress>
+    <div id="presets" role="group" aria-label="Style presets">
+      <button type="button" class="preset-btn" data-preset="balanced" aria-pressed="true">Balanced</button>
+      <button type="button" class="preset-btn" data-preset="fine" aria-pressed="false">Fine detail</button>
+      <button type="button" class="preset-btn" data-preset="bold" aria-pressed="false">Bold dots</button>
     </div>
-    <canvas id="canvas"></canvas>
+    <div id="progress" role="status" aria-live="polite"></div>
+    <div id="progress-bar-container">
+      <progress id="progress-bar" value="0" max="100" aria-label="Processing progress"></progress>
+    </div>
+    <canvas id="canvas" role="img" aria-label="Dot art preview"></canvas>
     <div id="download-link">
       <a href="#" id="download-image" download="stippling.png">Download Image</a>
     </div>
   </main>
 
-  <script src="https://d3js.org/d3-delaunay.v6.min.js"></script>
+  <script src="helpers.js"></script>
+  <script src="vendor/d3-delaunay.v6.min.js"></script>
   <script>
-    const defaultImageUrl = 'https://m.media-amazon.com/images/M/MV5BMDM4MTJmMjEtYTI4Zi00OGUzLTg1NjUtYzQyZDgwZmM5MGEzXkEyXkFqcGc@._V1_.jpg'; 
+    const defaultImageUrl = 'https://m.media-amazon.com/images/M/MV5BMDM4MTJmMjEtYTI4Zi00OGUzLTg1NjUtYzQyZDgwZmM5MGEzXkEyXkFqcGc@._V1_.jpg';
+    const d3VendorUrl = new URL('vendor/d3-delaunay.v6.min.js', window.location.href).href;
     const uploadInput = document.getElementById('upload');
     const uploadLabel = document.getElementById('upload-label');
     const startButton = document.getElementById('start-button');
@@ -230,8 +243,9 @@
         const heightRatio = maxHeight / imgHeight;
         const ratio = Math.min(widthRatio, heightRatio, 1);
 
-        width = imgWidth * ratio;
-        height = imgHeight * ratio;
+        const dims = window.DOTS.clampDimensions(imgWidth, imgHeight, maxWidth, maxHeight);
+        width = dims.width;
+        height = dims.height;
 
         canvas.width = width;
         canvas.height = height;
@@ -253,6 +267,20 @@
     startButton.addEventListener('click', handleStartProcessing);
     uploadInput.addEventListener('change', handleImageUpload);
 
+    document.querySelectorAll('#presets .preset-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const preset = window.DOTS.getPreset(btn.dataset.preset);
+        document.getElementById('points-density').value = preset.density;
+        document.getElementById('iterations').value = preset.iterations;
+        document.getElementById('point-size').value = preset.size;
+        document.querySelectorAll('#presets .preset-btn').forEach(function (b) {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          b.classList.toggle('active', active);
+        });
+      });
+    });
+
     function handleImageUpload(event) {
       imageFile = event.target.files[0];
       if (imageFile) {
@@ -260,8 +288,9 @@
         const reader = new FileReader();
         reader.onload = function(e) {
           img.onload = function() {
-            width = img.width;
-            height = img.height;
+            const dims = window.DOTS.clampDimensions(img.width, img.height, 800, 600);
+            width = dims.width;
+            height = dims.height;
             canvas.width = width;
             canvas.height = height;
             context.clearRect(0, 0, canvas.width, canvas.height); 
@@ -282,8 +311,9 @@
       if (!imageLoaded) {
         const img = new Image();
         img.onload = function() {
-          width = img.width;
-          height = img.height;
+          const dims = window.DOTS.clampDimensions(img.width, img.height, 800, 600);
+          width = dims.width;
+          height = dims.height;
           canvas.width = width;
           canvas.height = height;
           context.clearRect(0, 0, canvas.width, canvas.height); 
@@ -366,7 +396,7 @@
 
     function createWorkerURL(iterations) {
       const blobCode = `
-        self.importScripts('https://d3js.org/d3-delaunay.v6.min.js');
+        self.importScripts('${d3VendorUrl}');
         self.onmessage = function(event) {
           const { data, width, height, n } = event.data;
           let points = new Float64Array(n * 2);
