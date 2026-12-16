@@ -65,7 +65,7 @@ test('index.html contains the controls, presets and accessibility attributes', (
 
 test('inline scripts parse without syntax errors', () => {
   const html = read('index.html')
-  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].filter((m) => !/application\/ld\+json/.test(m[0])).map((m) => m[1])
   assert.ok(scripts.length >= 1)
   for (const code of scripts) {
     assert.doesNotThrow(() => new Function(code))
