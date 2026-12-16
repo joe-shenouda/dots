@@ -1,5 +1,7 @@
 # dots - Voronoi Stippling Art Generator
 
+**Round 2 additions:** SVG vector export, five colour palettes (classic, blueprint, sunset, inverted, forest) and a before/after comparison slider.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 [![CI](https://github.com/joe-shenouda/dots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/joe-shenouda/dots/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://joe-shenouda.github.io/dots/)
