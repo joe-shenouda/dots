@@ -1,5 +1,7 @@
 # dots - Voronoi Stippling Art Generator
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 [![CI](https://github.com/joe-shenouda/dots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/joe-shenouda/dots/actions/workflows/ci.yml) [![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://joe-shenouda.github.io/dots/)
 
 Turn any photo into dot art in your browser. **dots** rebuilds a picture from thousands of points: dots are packed more densely where the image is dark and sparser where it is light, so the shape of your photo emerges from the dots alone. The technique is the classic *Weighted Voronoi Stippling* by Adrian Secord.
