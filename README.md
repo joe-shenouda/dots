@@ -75,6 +75,13 @@ npm test       # node --test tests/*.test.mjs
 
 The tests check the 800x600 dimension clamping (no upscaling, zero/invalid input), the three presets and their ranges, that no external d3js.org CDN reference remains, that every control/preset/accessibility attribute exists in `index.html`, and that the inline scripts parse.
 
+## Roadmap
+
+- **More export formats:** high-DPI PNG (2x/4x) and PDF export alongside SVG.
+- **Edge-preserving stippling:** optional edge-aware point placement and per-palette transparent backgrounds.
+- **Shareable presets:** encode density, iterations, palette and image hash in the URL to reproduce a look.
+- **Built-in gallery:** a few bundled sample images with one-click style presets.
+
 ## Credits
 
 - Algorithm: *Weighted Voronoi Stippling* by Adrian Secord.
