@@ -1,5 +1,8 @@
 # dots - Voronoi Stippling Art Generator
 
+Project page: [www.shenouda.nl/dots](https://www.shenouda.nl/dots/).
+
+
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/dots/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/dots)
 
 **Round 2 additions:** SVG vector export, five colour palettes (classic, blueprint, sunset, inverted, forest) and a before/after comparison slider.
