@@ -1,270 +1,273 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Voronoi Stippling Art Generator</title>
-  <meta name="description" content="Turn any photo into Voronoi stippling dot art in your browser with presets and offline support." />
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dots — Generative Geometric & Voronoi Stippling Art Studio</title>
+  <meta name="description" content="Transform any photo or built-in artwork into Voronoi stippling, Stained-Glass Voronoi, Delaunay Low-Poly, Halftone, Constellation Mesh, or Flow-Field Ribbons in your browser with 4x PNG & SVG export." />
   <link rel="canonical" href="https://joe-shenouda.github.io/dots/" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="dots - Voronoi Stippling Art Generator" />
-<meta property="og:description" content="Turn any photo into Voronoi stippling dot art in your browser." />
-<meta property="og:url" content="https://joe-shenouda.github.io/dots/" />
-<meta property="og:image" content="https://raw.githubusercontent.com/joe-shenouda/dots/main/social-preview.png" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:image" content="https://raw.githubusercontent.com/joe-shenouda/dots/main/social-preview.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="dots — Generative Geometric & Stipple Art Studio" />
+  <meta property="og:description" content="6 mathematical geometric art modes, interactive brush sculpting, 8 palettes, and crisp 4x PNG/SVG vector export — 100% offline." />
+  <meta property="og:url" content="https://joe-shenouda.github.io/dots/" />
+  <meta property="og:image" content="https://raw.githubusercontent.com/joe-shenouda/dots/main/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/joe-shenouda/dots/main/social-preview.png" />
   <style>
-    body {
-      margin: 0;
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-      background: linear-gradient(135deg, #ffcc33, #ff66cc);
-      color: #333;
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #162033;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f43f5e;
+      --accent-2: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     }
     header {
-      background: rgba(255, 255, 255, 0.8);
-      padding: 20px;
-      text-align: center;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      padding: 14px 22px; background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border); backdrop-filter: blur(10px);
     }
-    header h1 {
-      margin: 0;
-      font-size: 3em;
-      color: #ff0066;
-      text-shadow: 2px 2px #fff;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 {
+      margin: 0; font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f43f5e, #fb923c, #38bdf8);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    main {
-      padding: 20px;
-      max-width: 800px; 
-      margin: 0 auto;
-      text-align: center;
+    .brand-tag {
+      font-size: 11px; color: var(--muted); border: 1px solid var(--border);
+      padding: 2px 8px; border-radius: 999px;
     }
-    #description {
-      margin-bottom: 30px;
-      background: rgba(255, 255, 255, 0.8);
-      padding: 20px;
-      border-radius: 10px;
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .studio {
+      display: grid; grid-template-columns: 320px 1fr; gap: 18px;
+      max-width: 1320px; margin: 0 auto; padding: 18px;
     }
-    #description h2 {
-      color: #ff0066;
-      margin-top: 0;
+    @media (max-width: 920px) {
+      .studio { grid-template-columns: 1fr; }
     }
-    #description p {
-      font-size: 1.2em;
-      line-height: 1.5;
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 14px;
     }
-    #controls {
-      margin-bottom: 20px;
+    .sec-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); font-weight: 700; margin-bottom: 6px;
     }
-    #controls input[type="file"] {
-      display: none;
+    #controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    #controls input[type="file"] { display: none; }
+    .btn, #upload-label {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      text-decoration: none; font-family: inherit;
     }
-    #upload-label {
-      background-color: #ff0066;
-      color: #fff;
-      padding: 10px 20px;
-      font-size: 1em;
-      cursor: pointer;
-      border-radius: 5px;
+    .btn.primary, #start-button {
+      background: linear-gradient(135deg, #e11d48, #f43f5e); border-color: #fb7185; color: #fff; flex: 1;
     }
-    #controls button {
-      padding: 10px 20px;
-      font-size: 1em;
-      margin-left: 10px;
-      cursor: pointer;
-      border: none;
-      background-color: #ff0066;
-      color: #fff;
-      border-radius: 5px;
-    }
-    #controls button:hover {
-      background-color: #e6005c;
-    }
-    #parameters {
-      margin-top: 20px;
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
-    .parameter {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.8);
-      padding: 15px;
-      border-radius: 10px;
-    }
-    .parameter label {
-      margin-bottom: 5px;
-      font-weight: bold;
-      color: #ff0066;
-    }
-    .parameter input {
-      width: 100px;
-      padding: 5px;
-      text-align: center;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      max-width: 800px; 
-      height: auto;
-      margin: 20px auto;
-      border: 2px solid #ff0066;
-      border-radius: 10px;
-    }
-    #progress {
-      margin-top: 10px;
-      font-size: 1.2em;
-      color: #333;
-    }
-    #progress-bar-container {
-      margin-top: 10px;
-      width: 100%;
-    }
-    #progress-bar {
-      width: 100%;
-      height: 20px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    progress[value]::-webkit-progress-bar {
-      background-color: #f3f3f3;
-      border-radius: 10px;
-    }
-    progress[value]::-webkit-progress-value {
-      background-color: #ff0066;
-      border-radius: 10px;
-    }
-    progress[value]::-moz-progress-bar {
-      background-color: #ff0066;
-      border-radius: 10px;
-    }
-    #download-link {
-      display: none;
-      margin-top: 20px;
-    }
-    #download-link a {
-      color: #ff0066;
-      font-size: 1.2em;
-      text-decoration: none;
-    }
-    #download-link a:hover {
-      text-decoration: underline;
-    }
-
-    @keyframes glow {
-      from {
-        box-shadow: 0 0 10px #ff66cc;
-      }
-      to {
-        box-shadow: 0 0 20px #ff0066;
-      }
-    }
-    header h1 {
-      animation: glow 1s infinite alternate;
-    }
-      #presets { margin: 0 0 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .preset-btn { padding: 8px 14px; font-size: 0.95em; border: 2px solid #ff0066; background: #fff; color: #ff0066; border-radius: 6px; cursor: pointer; font-weight: bold; }
-    .preset-btn.active, .preset-btn[aria-pressed="true"] { background: #ff0066; color: #fff; }
-    .preset-btn:focus-visible, #controls button:focus-visible, #download-image:focus-visible { outline: 3px solid #333; outline-offset: 2px; }
-    #download-link { margin: 10px 0 30px; }
-    #download-image { color: #ff0066; font-weight: bold; }
-
-    #canvas-wrap { position: relative; display: inline-block; max-width: 100%; }
-    #before-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
-    #compare-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px auto 4px; max-width: 520px; }
-    #compare-row[hidden] { display: none; }
-    #compare-slider { flex: 1; accent-color: #ff0066; }
-    #download-link { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
-    #palette, #export-scale { padding: 6px 8px; border: 2px solid #ff0066; border-radius: 6px; font: inherit; background: #fff; color: #333; }
-    #controls button, #start-button, #upload-label, .preset-btn { background: #c20050 !important; color: #ffffff !important; border-color: #9f0040 !important; }
-    .preset-btn.active, .preset-btn[aria-pressed="true"] { background: #9f0040 !important; }
+    #upload-label { background: #1e293b; flex: 1; }
+    .btn.secondary:hover, #upload-label:hover { background: #263449; }
     #cancel-button[hidden] { display: none; }
+    .chip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mode-btn, .sample-btn, .preset-btn {
+      padding: 7px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      background: var(--panel-2); color: #cbd5e1; border: 1px solid var(--border);
+      cursor: pointer; text-align: center; font-family: inherit;
+    }
+    .mode-btn.active, .sample-btn.active, .preset-btn.active, .preset-btn[aria-pressed="true"] {
+      background: rgba(244, 63, 94, 0.22); border-color: #fb7185; color: #fff;
+    }
+    #presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #parameters { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .parameter {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .parameter.full { grid-column: 1 / -1; }
+    .parameter label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .parameter input[type="number"], .parameter select {
+      width: 100%; background: #0b1120; color: #f8fafc; border: 1px solid rgba(148,163,184,0.28);
+      border-radius: 6px; padding: 5px 7px; font-size: 12.5px; font-family: inherit;
+    }
+    .toggles { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #cbd5e1; }
+    .toggles label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .stage-panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      align-items: center;
+    }
+    .status-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 12.5px; color: #cbd5e1;
+    }
+    #progress-bar { width: 100%; height: 8px; accent-color: #f43f5e; border-radius: 999px; }
+    #canvas-wrap {
+      position: relative; display: inline-block; max-width: 100%;
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0,0,0,0.45);
+      background: repeating-conic-gradient(#1e293b 0% 25%, #0f172a 0% 50%) 50% / 16px 16px;
+    }
+    #canvas { display: block; max-width: 100%; height: auto; cursor: crosshair; }
+    #before-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+    #compare-row {
+      width: 100%; max-width: 560px; display: flex; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--muted);
+    }
+    #compare-row[hidden] { display: none; }
+    #compare-slider { flex: 1; accent-color: #f43f5e; }
+    #download-link {
+      display: none; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%;
+    }
+    #download-link a, #copy-share-btn {
+      padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
+      background: var(--panel-2); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35);
+      text-decoration: none; cursor: pointer; font-family: inherit;
+    }
+    #download-link a:hover, #copy-share-btn:hover { background: rgba(56,189,248,0.16); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent-2); outline-offset: 2px;
+    }
+    .drop-hint { font-size: 11px; color: var(--muted); text-align: center; }
   </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self' blob:; media-src 'self' blob: https:; font-src 'self' data:; object-src 'none'; base-uri 'self'" />
-<meta name="referrer" content="strict-origin-when-cross-origin" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dots - Voronoi Stippling Art Generator", "applicationCategory": "SecurityApplication", "operatingSystem": "Any (web browser)", "url": "https://joe-shenouda.github.io/dots/", "description": "Turn any photo into Voronoi stippling dot art in the browser with palettes, high-DPI PNG/SVG export and offline support.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Joe Shenouda", "url": "https://joe-shenouda.github.io/"}}</script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self' blob:; media-src 'self' blob: https:; font-src 'self' data:; object-src 'none'; base-uri 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dots - Generative Geometric & Voronoi Stippling Studio", "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "url": "https://joe-shenouda.github.io/dots/", "description": "Offline generative geometric art studio with 6 render modes, interactive brush sculpting, 8 palettes, and 1x-4x PNG/SVG export.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Joe Shenouda", "url": "https://joe-shenouda.github.io/"}}</script>
 </head>
 <body>
   <header>
-    <h1>Voronoi Stippling Art Generator</h1>
+    <div class="brand">
+      <h1>dots · Geometric Art Studio</h1>
+      <span class="brand-tag">100% Offline · 6 Modes · 4x SVG/PNG</span>
+    </div>
+    <div class="header-actions">
+      <button id="copy-share-btn" type="button" title="Copy shareable preset URL">Copy Preset Link</button>
+      <a class="btn" href="https://joe-shenouda.github.io/" target="_blank" rel="noopener noreferrer">More by Joe Shenouda</a>
+    </div>
   </header>
-  <main>
-    <section id="description">
-      <h2>Transform Your Photos into Dot Art!</h2>
-      <p>
-        Turn your pictures into amazing dot artwork. This tool places dots based on how light or dark each part of your image is, creating a beautiful, artistic version of your original picture. You can upload your own image or use the example one provided. Click "Start Processing" to see the magic happen!
-      </p>
-      <p>This technique is based on Weighted Voronoi Stippling by Adrian Secord.</p>
-      <p>Implemented by Joe Shenouda using D3 Observable Framework, an open-source static site generator for data apps, dashboards, reports, and more.</p>
-    </section>
-    <div id="controls">
-      <label id="upload-label">
-        Choose Image
-        <input type="file" id="upload" accept="image/*">
-      </label>
-      <button id="start-button">Start Processing</button>
-      <button id="cancel-button" type="button" hidden>Cancel</button>
-    </div>
-    <div id="parameters">
-      <div class="parameter">
-        <label for="points-density">Points Density</label>
-        <input type="number" id="points-density" value="40" min="10" max="200">
+
+  <main class="studio">
+    <aside class="panel">
+      <div>
+        <div class="sec-title">Source Image (or Drop Anywhere)</div>
+        <div id="controls">
+          <label id="upload-label">Choose Image<input type="file" id="upload" accept="image/*"></label>
+          <button id="start-button" type="button">Generate</button>
+          <button id="cancel-button" class="btn" type="button" hidden>Cancel</button>
+        </div>
       </div>
-      <div class="parameter">
-        <label for="iterations">Iterations</label>
-        <input type="number" id="iterations" value="30" min="10" max="200">
+
+      <div>
+        <div class="sec-title">Built-in Offline Gallery</div>
+        <div class="chip-grid" id="sample-gallery">
+          <button type="button" class="sample-btn active" data-sample="eclipse">Solar Eclipse</button>
+          <button type="button" class="sample-btn" data-sample="alpine">Alpine Moon</button>
+          <button type="button" class="sample-btn" data-sample="wave">Spiral Wave</button>
+          <button type="button" class="sample-btn" data-sample="portrait">Sculpted Bust</button>
+        </div>
       </div>
-      <div class="parameter">
-        <label for="point-size">Point Size</label>
-        <input type="number" id="point-size" value="1.5" step="0.1" min="0.5" max="5">
+
+      <div>
+        <div class="sec-title">Geometric Render Mode (Live Switch)</div>
+        <div class="chip-grid" id="render-modes" role="group" aria-label="Render mode">
+          <button type="button" class="mode-btn active" data-mode="stipple">Voronoi Stipple</button>
+          <button type="button" class="mode-btn" data-mode="halftone">Variable Halftone</button>
+          <button type="button" class="mode-btn" data-mode="voronoi">Stained Glass</button>
+          <button type="button" class="mode-btn" data-mode="lowpoly">Low-Poly Mesh</button>
+          <button type="button" class="mode-btn" data-mode="constellation">Constellation</button>
+          <button type="button" class="mode-btn" data-mode="ribbons">Flow Ribbons</button>
+        </div>
       </div>
-      <div class="parameter">
-        <label for="palette">Palette</label>
-        <select id="palette">
-          <option value="classic">Classic (ink on white)</option>
-          <option value="blueprint">Blueprint</option>
-          <option value="sunset">Sunset</option>
-          <option value="invert">Inverted (white on black)</option>
-          <option value="forest">Forest</option>
-        </select>
+
+      <div>
+        <div class="sec-title">Density Presets</div>
+        <div id="presets" role="group" aria-label="Style presets">
+          <button type="button" class="preset-btn active" data-preset="balanced" aria-pressed="true">Balanced</button>
+          <button type="button" class="preset-btn" data-preset="fine" aria-pressed="false">Fine detail</button>
+          <button type="button" class="preset-btn" data-preset="bold" aria-pressed="false">Bold dots</button>
+        </div>
       </div>
-      <div class="parameter">
-        <label for="export-scale">Export Scale</label>
-        <select id="export-scale" aria-label="Export resolution scale">
-          <option value="1">1x (Screen)</option>
-          <option value="2">2x (Retina)</option>
-          <option value="4">4x (Print)</option>
-        </select>
+
+      <div id="parameters">
+        <div class="parameter">
+          <label for="points-density">Points Density</label>
+          <input type="number" id="points-density" value="40" min="10" max="200">
+        </div>
+        <div class="parameter">
+          <label for="iterations">Iterations</label>
+          <input type="number" id="iterations" value="30" min="10" max="200">
+        </div>
+        <div class="parameter">
+          <label for="point-size">Point / Stroke Size</label>
+          <input type="number" id="point-size" value="1.6" step="0.1" min="0.5" max="5">
+        </div>
+        <div class="parameter">
+          <label for="export-scale">Export Scale</label>
+          <select id="export-scale" aria-label="Export resolution scale">
+            <option value="1">1x (Screen)</option>
+            <option value="2">2x (Retina)</option>
+            <option value="4">4x (Print)</option>
+          </select>
+        </div>
+        <div class="parameter full">
+          <label for="palette">Color Palette</label>
+          <select id="palette">
+            <option value="classic">Classic Ink (ink on white)</option>
+            <option value="blueprint">Blueprint</option>
+            <option value="sunset">Sunset</option>
+            <option value="invert">Obsidian (white on black)</option>
+            <option value="forest">Forest</option>
+            <option value="cyberpunk">Cyberpunk Neon</option>
+            <option value="riso">Risograph Duotone</option>
+            <option value="gold">Gold Foil</option>
+          </select>
+        </div>
+        <div class="parameter full">
+          <label for="brush-mode">Interactive Canvas Brush</label>
+          <select id="brush-mode" aria-label="Interactive canvas brush">
+            <option value="off">Off (Inspect)</option>
+            <option value="repel">Repel Points (Drag on Canvas)</option>
+            <option value="attract">Attract Points (Drag on Canvas)</option>
+          </select>
+        </div>
       </div>
-    </div>
-    <div id="presets" role="group" aria-label="Style presets">
-      <button type="button" class="preset-btn" data-preset="balanced" aria-pressed="true">Balanced</button>
-      <button type="button" class="preset-btn" data-preset="fine" aria-pressed="false">Fine detail</button>
-      <button type="button" class="preset-btn" data-preset="bold" aria-pressed="false">Bold dots</button>
-    </div>
-    <div id="progress" role="status" aria-live="polite"></div>
-    <div id="progress-bar-container">
+
+      <div class="toggles">
+        <label><input type="checkbox" id="photo-color-toggle"> Sample original photo colors</label>
+        <label><input type="checkbox" id="transparent-bg-toggle"> Transparent export background</label>
+      </div>
+    </aside>
+
+    <section class="stage-panel">
+      <div class="status-row">
+        <div id="progress" role="status" aria-live="polite">Loading built-in sample...</div>
+        <span id="point-count-badge" style="font-variant-numeric:tabular-nums;color:#38bdf8;font-weight:700;"></span>
+      </div>
       <progress id="progress-bar" value="0" max="100" aria-label="Processing progress"></progress>
-    </div>
-    <div id="canvas-wrap">
-      <canvas id="canvas" role="img" aria-label="Dot art preview"></canvas>
-      <canvas id="before-canvas" aria-hidden="true"></canvas>
-    </div>
-    <div id="compare-row" hidden>
-      <label for="compare-slider">Before / after</label>
-      <input type="range" id="compare-slider" min="0" max="100" value="100" aria-label="Before and after comparison">
-    </div>
-    <div id="download-link">
-      <a href="#" id="download-image" download="stippling.png">Download PNG</a>
-      <a href="#" id="download-svg" download="stippling.svg">Download SVG</a>
-    </div>
+      <div id="canvas-wrap">
+        <canvas id="canvas" role="img" aria-label="Generative geometric dot art preview"></canvas>
+        <canvas id="before-canvas" aria-hidden="true"></canvas>
+      </div>
+      <div id="compare-row" hidden>
+        <label for="compare-slider">Before / after</label>
+        <input type="range" id="compare-slider" min="0" max="100" value="100" aria-label="Before and after comparison">
+      </div>
+      <div id="download-link">
+        <a href="#" id="download-image" download="stippling.png">Download PNG</a>
+        <a href="#" id="download-svg" download="stippling.svg">Download SVG</a>
+      </div>
+      <div class="drop-hint">Tip: Switch between all 6 geometric modes & 8 palettes instantly after generation — or drag across the canvas with the Repel/Attract brush.</div>
+    </section>
   </main>
 
   <script src="helpers.js"></script>
   <script src="vendor/d3-delaunay.v6.min.js"></script>
   <script>
-    const defaultImageUrl = 'https://m.media-amazon.com/images/M/MV5BMDM4MTJmMjEtYTI4Zi00OGUzLTg1NjUtYzQyZDgwZmM5MGEzXkEyXkFqcGc@._V1_.jpg';
     const d3VendorUrl = new URL('vendor/d3-delaunay.v6.min.js', window.location.href).href;
     const workerScriptUrl = new URL('stipple.worker.js', window.location.href).href;
     const uploadInput = document.getElementById('upload');
@@ -273,85 +276,417 @@
     const cancelButton = document.getElementById('cancel-button');
     const canvas = document.getElementById('canvas');
     const context = canvas.getContext('2d');
-    const progress = document.getElementById('progress');
-    const progressBar = document.getElementById('progress-bar');
-    const downloadLink = document.getElementById('download-link');
     const beforeCanvas = document.getElementById('before-canvas');
     const beforeContext = beforeCanvas.getContext('2d');
+    const progress = document.getElementById('progress');
+    const progressBar = document.getElementById('progress-bar');
+    const pointCountBadge = document.getElementById('point-count-badge');
+    const downloadLink = document.getElementById('download-link');
+    const downloadImage = document.getElementById('download-image');
+    const downloadSvg = document.getElementById('download-svg');
     const compareRow = document.getElementById('compare-row');
     const compareSlider = document.getElementById('compare-slider');
     const paletteSelect = document.getElementById('palette');
     const exportScaleSelect = document.getElementById('export-scale');
-    const downloadSvg = document.getElementById('download-svg');
-    const PALETTES = {
-      classic: { bg: '#ffffff', dot: '#000000' },
-      blueprint: { bg: '#0b1e3a', dot: '#7dd3fc' },
-      sunset: { bg: '#fff7ed', dot: '#c2410c' },
-      invert: { bg: '#000000', dot: '#ffffff' },
-      forest: { bg: '#f0fdf4', dot: '#166534' }
-    };
-    let originalImage = null;
+    const brushModeSelect = document.getElementById('brush-mode');
+    const photoColorToggle = document.getElementById('photo-color-toggle');
+    const transparentBgToggle = document.getElementById('transparent-bg-toggle');
+
+    let currentMode = 'stipple';
+    let sourceCanvas = document.createElement('canvas');
+    let sourceRgba = null;
+    let sourceDarkness = null;
     let lastRender = null;
     let activeWorker = null;
     let activeWorkerBlobUrl = null;
     let activePngUrl = null;
     let activeSvgUrl = null;
-    const downloadImage = document.getElementById('download-image');
-
-    let imageFile;
-    let width, height;
+    let width = 640, height = 460;
     let imageLoaded = false;
 
-    function loadIntoCanvases(img) {
-      const dims = window.DOTS.clampDimensions(img.width, img.height, 800, 600);
-      width = dims.width;
-      height = dims.height;
-      canvas.width = width;
-      canvas.height = height;
+    function buildProceduralSample(kind) {
+      const c = document.createElement('canvas');
+      c.width = 640; c.height = 460;
+      const g = c.getContext('2d');
+      g.fillStyle = '#f8fafc';
+      g.fillRect(0, 0, c.width, c.height);
+
+      if (kind === 'eclipse') {
+        const bg = g.createRadialGradient(320, 230, 30, 320, 230, 340);
+        bg.addColorStop(0, '#ffffff');
+        bg.addColorStop(0.32, '#1e293b');
+        bg.addColorStop(0.7, '#0f172a');
+        bg.addColorStop(1, '#e2e8f0');
+        g.fillStyle = bg;
+        g.fillRect(0, 0, 640, 460);
+        g.beginPath(); g.arc(320, 230, 118, 0, Math.PI * 2);
+        const core = g.createRadialGradient(290, 200, 10, 320, 230, 125);
+        core.addColorStop(0, '#020617');
+        core.addColorStop(0.85, '#0f172a');
+        core.addColorStop(1, '#f43f5e');
+        g.fillStyle = core; g.fill();
+        g.strokeStyle = '#38bdf8'; g.lineWidth = 10;
+        g.beginPath(); g.ellipse(320, 230, 210, 52, -0.35, 0, Math.PI * 2); g.stroke();
+      } else if (kind === 'alpine') {
+        const sky = g.createLinearGradient(0, 0, 0, 460);
+        sky.addColorStop(0, '#e2e8f0'); sky.addColorStop(0.65, '#94a3b8'); sky.addColorStop(1, '#0f172a');
+        g.fillStyle = sky; g.fillRect(0, 0, 640, 460);
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.arc(470, 115, 58, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#334155';
+        g.beginPath(); g.moveTo(0, 390); g.lineTo(150, 160); g.lineTo(310, 340); g.lineTo(440, 195); g.lineTo(640, 390); g.lineTo(640, 460); g.lineTo(0, 460); g.closePath(); g.fill();
+        g.fillStyle = '#020617';
+        g.beginPath(); g.moveTo(0, 460); g.lineTo(90, 285); g.lineTo(245, 395); g.lineTo(395, 240); g.lineTo(560, 420); g.lineTo(640, 360); g.lineTo(640, 460); g.closePath(); g.fill();
+      } else if (kind === 'wave') {
+        g.fillStyle = '#f1f5f9'; g.fillRect(0, 0, 640, 460);
+        for (let r = 240; r >= 20; r -= 22) {
+          g.beginPath();
+          g.arc(320 + Math.cos(r * 0.04) * 40, 230 + Math.sin(r * 0.04) * 24, r, 0, Math.PI * 2);
+          g.fillStyle = (r / 22) % 2 === 0 ? '#0f172a' : '#e2e8f0';
+          g.fill();
+        }
+        g.fillStyle = '#e11d48';
+        g.beginPath(); g.arc(465, 130, 56, 0, Math.PI * 2); g.fill();
+      } else {
+        // High-contrast chiaroscuro bust silhouette
+        const bg = g.createLinearGradient(0, 0, 640, 460);
+        bg.addColorStop(0, '#f8fafc'); bg.addColorStop(1, '#cbd5e1');
+        g.fillStyle = bg; g.fillRect(0, 0, 640, 460);
+        const headGrad = g.createRadialGradient(275, 155, 16, 320, 185, 115);
+        headGrad.addColorStop(0, '#f1f5f9'); headGrad.addColorStop(0.55, '#475569'); headGrad.addColorStop(1, '#020617');
+        g.fillStyle = headGrad;
+        g.beginPath(); g.ellipse(320, 180, 86, 112, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#0f172a';
+        g.beginPath(); g.moveTo(155, 460); g.quadraticCurveTo(215, 295, 320, 295); g.quadraticCurveTo(425, 295, 485, 460); g.closePath(); g.fill();
+      }
+      return c;
+    }
+
+    function loadSourceIntoCanvases(imgOrCanvas) {
+      const dims = window.DOTS.clampDimensions(imgOrCanvas.width, imgOrCanvas.height, 800, 600);
+      width = dims.width; height = dims.height;
+      sourceCanvas.width = width; sourceCanvas.height = height;
+      const sctx = sourceCanvas.getContext('2d');
+      sctx.clearRect(0, 0, width, height);
+      sctx.drawImage(imgOrCanvas, 0, 0, width, height);
+      const imgData = sctx.getImageData(0, 0, width, height);
+      sourceRgba = imgData.data;
+      sourceDarkness = new Float64Array(width * height);
+      for (let i = 0; i < sourceDarkness.length; i++) {
+        const lum = 0.299 * sourceRgba[i * 4] + 0.587 * sourceRgba[i * 4 + 1] + 0.114 * sourceRgba[i * 4 + 2];
+        sourceDarkness[i] = Math.max(0, 1 - lum / 254);
+      }
+
+      canvas.width = width; canvas.height = height;
       context.clearRect(0, 0, width, height);
-      context.drawImage(img, 0, 0, width, height);
-      originalImage = img;
-      beforeCanvas.width = width;
-      beforeCanvas.height = height;
+      context.drawImage(sourceCanvas, 0, 0);
+      beforeCanvas.width = width; beforeCanvas.height = height;
       beforeContext.clearRect(0, 0, width, height);
-      beforeContext.drawImage(img, 0, 0, width, height);
+      beforeContext.drawImage(sourceCanvas, 0, 0);
       imageLoaded = true;
-      canvas.style.display = 'block';
     }
 
     function stopActiveWorker() {
-      if (activeWorker) {
-        activeWorker.terminate();
-        activeWorker = null;
-      }
-      if (activeWorkerBlobUrl) {
-        URL.revokeObjectURL(activeWorkerBlobUrl);
-        activeWorkerBlobUrl = null;
-      }
-      if (cancelButton) cancelButton.hidden = true;
+      if (activeWorker) { activeWorker.terminate(); activeWorker = null; }
+      if (activeWorkerBlobUrl) { URL.revokeObjectURL(activeWorkerBlobUrl); activeWorkerBlobUrl = null; }
+      cancelButton.hidden = true;
     }
 
-    window.addEventListener('load', () => {
-      const img = new Image();
-      img.onload = function() {
-        loadIntoCanvases(img);
-        progress.textContent = 'Example image loaded. Click "Start Processing" to begin.';
-      };
-      img.onerror = function() {
-        progress.textContent = 'Failed to load example image.';
-      };
-      img.crossOrigin = 'anonymous';
-      img.src = defaultImageUrl;
-    });
+    function currentPalette() {
+      return window.DOTS.PALETTES[paletteSelect.value] || window.DOTS.PALETTES.classic;
+    }
 
-    startButton.addEventListener('click', handleStartProcessing);
-    uploadInput.addEventListener('change', handleImageUpload);
-    if (cancelButton) {
-      cancelButton.addEventListener('click', function () {
-        stopActiveWorker();
-        progress.textContent = 'Processing cancelled.';
+    function currentExportScale() {
+      return window.DOTS.normalizeExportScale(exportScaleSelect.value);
+    }
+
+    function renderArtworkToContext(targetCtx, renderState, pal, scale) {
+      const points = renderState.points;
+      const w = renderState.width, h = renderState.height;
+      const ps = Number(document.getElementById('point-size').value) || renderState.pointSize;
+      const usePhotoColor = photoColorToggle.checked && sourceRgba;
+      const transparentBg = transparentBgToggle.checked;
+
+      targetCtx.save();
+      targetCtx.clearRect(0, 0, w * scale, h * scale);
+      targetCtx.scale(scale, scale);
+      if (!transparentBg) {
+        targetCtx.fillStyle = pal.bg;
+        targetCtx.fillRect(0, 0, w, h);
+      }
+
+      if (currentMode === 'voronoi' && points.length >= 6) {
+        const del = new d3.Delaunay(points);
+        const vor = del.voronoi([0, 0, w, h]);
+        targetCtx.lineWidth = 0.7;
+        targetCtx.strokeStyle = transparentBg ? 'rgba(255,255,255,0.25)' : pal.bg;
+        for (let i = 0; i < points.length; i += 2) {
+          const poly = vor.cellPolygon(i >> 1);
+          if (!poly || poly.length < 3) continue;
+          targetCtx.beginPath();
+          targetCtx.moveTo(poly[0][0], poly[0][1]);
+          for (let j = 1; j < poly.length; j++) targetCtx.lineTo(poly[j][0], poly[j][1]);
+          targetCtx.closePath();
+          targetCtx.fillStyle = usePhotoColor
+            ? window.DOTS.sampleColor(sourceRgba, w, h, points[i], points[i + 1])
+            : (i % 4 === 0 ? pal.accent : pal.dot);
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
+      } else if (currentMode === 'lowpoly' && points.length >= 6) {
+        const del = new d3.Delaunay(points);
+        const tris = del.triangles;
+        for (let t = 0; t < tris.length; t += 3) {
+          const i0 = tris[t] * 2, i1 = tris[t + 1] * 2, i2 = tris[t + 2] * 2;
+          const cx = (points[i0] + points[i1] + points[i2]) / 3;
+          const cy = (points[i0 + 1] + points[i1 + 1] + points[i2 + 1]) / 3;
+          const col = usePhotoColor
+            ? window.DOTS.sampleColor(sourceRgba, w, h, cx, cy)
+            : (t % 6 === 0 ? pal.accent : pal.dot);
+          targetCtx.beginPath();
+          targetCtx.moveTo(points[i0], points[i0 + 1]);
+          targetCtx.lineTo(points[i1], points[i1 + 1]);
+          targetCtx.lineTo(points[i2], points[i2 + 1]);
+          targetCtx.closePath();
+          targetCtx.fillStyle = col;
+          targetCtx.strokeStyle = col;
+          targetCtx.lineWidth = 0.45;
+          targetCtx.fill();
+          targetCtx.stroke();
+        }
+      } else if (currentMode === 'constellation' && points.length >= 6) {
+        const del = new d3.Delaunay(points);
+        const tris = del.triangles;
+        const maxDistSq = Math.pow(Math.max(18, ps * 14), 2);
+        targetCtx.strokeStyle = pal.accent;
+        targetCtx.globalAlpha = 0.42;
+        targetCtx.lineWidth = 0.7;
+        targetCtx.beginPath();
+        for (let t = 0; t < tris.length; t += 3) {
+          const pairs = [[tris[t], tris[t + 1]], [tris[t + 1], tris[t + 2]], [tris[t + 2], tris[t]]];
+          for (let k = 0; k < 3; k++) {
+            const a = pairs[k][0] * 2, b = pairs[k][1] * 2;
+            const dx = points[a] - points[b], dy = points[a + 1] - points[b + 1];
+            if (dx * dx + dy * dy <= maxDistSq) {
+              targetCtx.moveTo(points[a], points[a + 1]);
+              targetCtx.lineTo(points[b], points[b + 1]);
+            }
+          }
+        }
+        targetCtx.stroke();
+        targetCtx.globalAlpha = 1;
+        for (let i = 0; i < points.length; i += 2) {
+          targetCtx.beginPath();
+          targetCtx.arc(points[i], points[i + 1], ps * 0.85, 0, Math.PI * 2);
+          targetCtx.fillStyle = usePhotoColor ? window.DOTS.sampleColor(sourceRgba, w, h, points[i], points[i + 1]) : pal.dot;
+          targetCtx.fill();
+        }
+      } else if (currentMode === 'ribbons') {
+        targetCtx.lineCap = 'round';
+        targetCtx.lineWidth = Math.max(0.75, ps * 0.75);
+        for (let i = 0; i < points.length; i += 2) {
+          const x = points[i], y = points[i + 1];
+          const dVal = window.DOTS.sampleDarkness(sourceDarkness, w, h, x, y);
+          const ang = (Math.sin(x * 0.025) + Math.cos(y * 0.025)) * Math.PI;
+          const len = 4 + dVal * (ps * 6.5);
+          targetCtx.strokeStyle = usePhotoColor ? window.DOTS.sampleColor(sourceRgba, w, h, x, y) : pal.dot;
+          targetCtx.beginPath();
+          targetCtx.moveTo(x - Math.cos(ang) * len * 0.5, y - Math.sin(ang) * len * 0.5);
+          targetCtx.lineTo(x + Math.cos(ang) * len * 0.5, y + Math.sin(ang) * len * 0.5);
+          targetCtx.stroke();
+        }
+      } else if (currentMode === 'halftone' || usePhotoColor) {
+        for (let i = 0; i < points.length; i += 2) {
+          const x = points[i], y = points[i + 1];
+          const rad = currentMode === 'halftone'
+            ? Math.max(0.45, ps * (0.35 + window.DOTS.sampleDarkness(sourceDarkness, w, h, x, y) * 1.45))
+            : ps;
+          targetCtx.beginPath();
+          targetCtx.arc(x, y, rad, 0, Math.PI * 2);
+          targetCtx.fillStyle = usePhotoColor ? window.DOTS.sampleColor(sourceRgba, w, h, x, y) : pal.dot;
+          targetCtx.fill();
+        }
+      } else {
+        targetCtx.beginPath();
+        for (let i = 0; i < points.length; i += 2) {
+          targetCtx.moveTo(points[i] + ps, points[i + 1]);
+          targetCtx.arc(points[i], points[i + 1], ps, 0, Math.PI * 2);
+        }
+        targetCtx.fillStyle = pal.dot;
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    function drawArtwork() {
+      if (!lastRender) return;
+      renderArtworkToContext(context, lastRender, currentPalette(), 1);
+      pointCountBadge.textContent = (lastRender.points.length / 2).toLocaleString() + ' pts';
+    }
+
+    function prepareDownload() {
+      if (!lastRender) return;
+      const scale = currentExportScale();
+      const pal = currentPalette();
+      const dims = window.DOTS.getExportDimensions(lastRender.width, lastRender.height, scale);
+      const suffix = '-' + currentMode + (scale === 1 ? '' : '-' + scale + 'x');
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = dims.width; exportCanvas.height = dims.height;
+      renderArtworkToContext(exportCanvas.getContext('2d'), lastRender, pal, scale);
+
+      exportCanvas.toBlob(function (blob) {
+        if (!blob) return;
+        if (activePngUrl) URL.revokeObjectURL(activePngUrl);
+        activePngUrl = URL.createObjectURL(blob);
+        downloadImage.href = activePngUrl;
+        downloadImage.download = 'dots' + suffix + '.png';
+        downloadImage.textContent = 'Download PNG (' + dims.width + '×' + dims.height + ')';
+
+        if (activeSvgUrl) URL.revokeObjectURL(activeSvgUrl);
+        const svg = window.DOTS.buildSvg(
+          lastRender.points, lastRender.width, lastRender.height,
+          Number(document.getElementById('point-size').value) || lastRender.pointSize,
+          pal, scale,
+          {
+            mode: currentMode,
+            photoColor: photoColorToggle.checked,
+            transparentBg: transparentBgToggle.checked,
+            rgba: sourceRgba,
+            darkness: sourceDarkness,
+            Delaunay: d3.Delaunay
+          }
+        );
+        activeSvgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        downloadSvg.href = activeSvgUrl;
+        downloadSvg.download = 'dots' + suffix + '.svg';
+        downloadSvg.textContent = 'Download Vector SVG (' + dims.width + '×' + dims.height + ')';
+        downloadLink.style.display = 'flex';
       });
     }
+
+    function createFallbackWorkerURL() {
+      const code = "self.importScripts('" + d3VendorUrl + "');self.onmessage=function(e){var m=e.data,d=m.data,w=m.width,h=m.height,n=m.n,it=Math.max(1,Number(m.iterations)||30),pts=new Float64Array(n*2),c=new Float64Array(n*2),s=new Float64Array(n);for(var i=0;i<n;++i){for(var j=0;j<30;++j){var x=pts[i*2]=Math.floor(Math.random()*w),y=pts[i*2+1]=Math.floor(Math.random()*h);if(Math.random()<d[y*w+x])break;}}var del=new d3.Delaunay(pts);for(var k=0;k<it;++k){c.fill(0);s.fill(0);for(var py=0;py<h;++py){for(var px=0;px<w;++px){var wt=d[py*w+px],id=del.find(px+0.5,py+0.5);s[id]+=wt;c[id*2]+=wt*(px+0.5);c[id*2+1]+=wt*(py+0.5);}}var jit=Math.pow(k+1,-0.8)*10;for(var p=0;p<n;++p){var x0=pts[p*2],y0=pts[p*2+1],x1=s[p]?c[p*2]/s[p]:x0,y1=s[p]?c[p*2+1]/s[p]:y0;pts[p*2]=x0+(x1-x0)*1.8+(Math.random()-0.5)*jit;pts[p*2+1]=y0+(y1-y0)*1.8+(Math.random()-0.5)*jit;}del=new d3.Delaunay(pts);self.postMessage({points:pts,iteration:k});}self.postMessage({points:pts,done:true});self.close();};";
+      return URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
+    }
+
+    function createStippleWorker() {
+      try { return new Worker(workerScriptUrl); }
+      catch (e) { activeWorkerBlobUrl = createFallbackWorkerURL(); return new Worker(activeWorkerBlobUrl); }
+    }
+
+    function startProcessing() {
+      if (!imageLoaded || !sourceDarkness) return;
+      const density = parseInt(document.getElementById('points-density').value, 10) || 40;
+      const iterations = parseInt(document.getElementById('iterations').value, 10) || 30;
+      const pointSize = parseFloat(document.getElementById('point-size').value) || 1.6;
+      const n = Math.max(20, Math.round((width * height) / density));
+
+      stopActiveWorker();
+      const worker = createStippleWorker();
+      activeWorker = worker;
+      cancelButton.hidden = false;
+      progress.textContent = 'Relaxing ' + n.toLocaleString() + ' Voronoi cells...';
+      progressBar.value = 0;
+      downloadLink.style.display = 'none';
+      compareRow.hidden = true;
+      beforeCanvas.style.display = 'none';
+
+      worker.onmessage = function (ev) {
+        if (activeWorker !== worker) return;
+        const msg = ev.data;
+        if (msg.points) {
+          lastRender = { points: new Float64Array(msg.points), width: width, height: height, pointSize: pointSize };
+          drawArtwork();
+          if (msg.done) {
+            progress.textContent = 'Complete — switch modes/palettes or sculpt with the brush!';
+            progressBar.value = 100;
+            stopActiveWorker();
+            compareRow.hidden = false;
+            compareSlider.value = 100;
+            beforeCanvas.style.display = 'none';
+            prepareDownload();
+          } else {
+            progressBar.value = Math.round(((msg.iteration + 1) / iterations) * 100);
+            progress.textContent = 'Iteration ' + (msg.iteration + 1) + ' / ' + iterations;
+          }
+        }
+      };
+      worker.onerror = function (err) {
+        if (activeWorker !== worker) return;
+        progress.textContent = 'Worker error during stippling.';
+        console.error(err);
+        stopActiveWorker();
+      };
+      worker.postMessage({ data: sourceDarkness, width: width, height: height, n: n, iterations: iterations });
+    }
+
+    function loadFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          stopActiveWorker();
+          loadSourceIntoCanvases(img);
+          startProcessing();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      uploadLabel.childNodes[0].nodeValue = 'Change Image';
+    }
+
+    // Interactive Repel / Attract Brush
+    let brushing = false;
+    function applyBrush(e) {
+      const bm = brushModeSelect.value;
+      if (!lastRender || bm === 'off') return;
+      const rect = canvas.getBoundingClientRect();
+      const bx = ((e.clientX - rect.left) / rect.width) * width;
+      const by = ((e.clientY - rect.top) / rect.height) * height;
+      const radius = 52;
+      const pts = lastRender.points;
+      const dir = bm === 'repel' ? 1 : -1;
+      for (let i = 0; i < pts.length; i += 2) {
+        const dx = pts[i] - bx, dy = pts[i + 1] - by;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 0.5 && dist < radius) {
+          const force = (1 - dist / radius) * 5.2 * dir;
+          pts[i] = Math.max(0, Math.min(width, pts[i] + (dx / dist) * force));
+          pts[i + 1] = Math.max(0, Math.min(height, pts[i + 1] + (dy / dist) * force));
+        }
+      }
+      drawArtwork();
+    }
+    canvas.addEventListener('pointerdown', function (e) { brushing = true; applyBrush(e); });
+    canvas.addEventListener('pointermove', function (e) { if (brushing) applyBrush(e); });
+    window.addEventListener('pointerup', function () { if (brushing) { brushing = false; prepareDownload(); } });
+
+    // Controls wiring
+    startButton.addEventListener('click', startProcessing);
+    cancelButton.addEventListener('click', function () { stopActiveWorker(); progress.textContent = 'Cancelled.'; });
+    uploadInput.addEventListener('change', function (e) { loadFile(e.target.files[0]); });
+    document.body.addEventListener('dragover', function (e) { e.preventDefault(); });
+    document.body.addEventListener('drop', function (e) {
+      e.preventDefault();
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+    });
+
+    document.querySelectorAll('#sample-gallery .sample-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#sample-gallery .sample-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        loadSourceIntoCanvases(buildProceduralSample(btn.dataset.sample));
+        startProcessing();
+      });
+    });
+
+    document.querySelectorAll('#render-modes .mode-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        currentMode = window.DOTS.normalizeRenderMode(btn.dataset.mode);
+        document.querySelectorAll('#render-modes .mode-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        if (lastRender) { drawArtwork(); prepareDownload(); }
+      });
+    });
 
     document.querySelectorAll('#presets .preset-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -367,267 +702,51 @@
       });
     });
 
-    function handleImageUpload(event) {
-      imageFile = event.target.files[0];
-      if (imageFile) {
-        const img = new Image();
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          img.onload = function() {
-            stopActiveWorker();
-            loadIntoCanvases(img);
-            progress.textContent = 'Image loaded. Ready to start.';
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(imageFile);
-        uploadLabel.childNodes[0].nodeValue = 'Change Image';
-      } else {
-        progress.textContent = 'No image selected.';
-      }
-    }
-
-    function handleStartProcessing() {
-      if (!imageLoaded) {
-        const img = new Image();
-        img.onload = function() {
-          loadIntoCanvases(img);
-          startProcessing();
-        };
-        img.onerror = function() {
-          progress.textContent = 'Failed to load example image.';
-        };
-        img.crossOrigin = 'anonymous';
-        img.src = defaultImageUrl;
-      } else {
-        if (originalImage) {
-          context.clearRect(0, 0, width, height);
-          context.drawImage(originalImage, 0, 0, width, height);
-        }
-        startProcessing();
-      }
-    }
-
-    function startProcessing() {
-      const pointsDensity = parseInt(document.getElementById('points-density').value) || 40;
-      const iterations = parseInt(document.getElementById('iterations').value) || 30;
-      const pointSize = parseFloat(document.getElementById('point-size').value) || 1.5;
-
-      stopActiveWorker();
-
-      setTimeout(() => {
-        const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
-        const data = new Float64Array(canvas.width * canvas.height);
-        for (let i = 0; i < data.length; i++) {
-          const r = imageData.data[i * 4];
-          data[i] = Math.max(0, 1 - r / 254);
-        }
-
-        performVoronoiStippling(data, canvas.width, canvas.height, pointsDensity, iterations, pointSize);
-        progress.textContent = 'Processing... Please wait.';
-        progressBar.value = 0;
-        downloadLink.style.display = 'none';
-        compareRow.hidden = true;
-        beforeCanvas.style.display = 'none';
-      }, 0);
-    }
-
-    function createStippleWorker() {
-      try {
-        return new Worker(workerScriptUrl);
-      } catch (e) {
-        activeWorkerBlobUrl = createFallbackWorkerURL();
-        return new Worker(activeWorkerBlobUrl);
-      }
-    }
-
-    function performVoronoiStippling(data, w, h, pointsDensity, iterations, pointSize) {
-      const n = Math.max(1, Math.round(w * h / pointsDensity));
-      const worker = createStippleWorker();
-      activeWorker = worker;
-      if (cancelButton) cancelButton.hidden = false;
-
-      worker.onmessage = function(event) {
-        if (activeWorker !== worker) return;
-        const msg = event.data;
-        const points = msg.points;
-
-        if (points) {
-          lastRender = { points: points, width: w, height: h, pointSize: pointSize };
-          drawArtwork();
-
-          if (msg.done) {
-            progress.textContent = 'Processing completed.';
-            progressBar.value = 100;
-            stopActiveWorker();
-            compareRow.hidden = false;
-            compareSlider.value = 100;
-            beforeCanvas.style.display = 'none';
-            prepareDownload();
-          } else {
-            const percentComplete = Math.round(((msg.iteration + 1) / iterations) * 100);
-            progress.textContent = 'Processing... Iteration ' + (msg.iteration + 1) + ' of ' + iterations;
-            progressBar.value = percentComplete;
-          }
-        }
-      };
-
-      worker.onerror = function(error) {
-        if (activeWorker !== worker) return;
-        progress.textContent = 'Error during processing.';
-        console.error(error);
-        stopActiveWorker();
-      };
-
-      worker.postMessage({ data: data, width: w, height: h, n: n, iterations: iterations });
-    }
-
-    function currentPalette() {
-      return PALETTES[paletteSelect.value] || PALETTES.classic;
-    }
-
-    function currentExportScale() {
-      return window.DOTS.normalizeExportScale(exportScaleSelect ? exportScaleSelect.value : 1);
-    }
-
-    function renderDotsToContext(targetCtx, renderState, pal, scale) {
-      const points = renderState.points;
-      const w = renderState.width;
-      const h = renderState.height;
-      const ps = renderState.pointSize;
-      targetCtx.save();
-      targetCtx.scale(scale, scale);
-      targetCtx.fillStyle = pal.bg;
-      targetCtx.fillRect(0, 0, w, h);
-      targetCtx.beginPath();
-      for (let i = 0; i < points.length; i += 2) {
-        const x = points[i];
-        const y = points[i + 1];
-        targetCtx.moveTo(x + ps, y);
-        targetCtx.arc(x, y, ps, 0, 2 * Math.PI);
-      }
-      targetCtx.fillStyle = pal.dot;
-      targetCtx.fill();
-      targetCtx.restore();
-    }
-
-    function drawArtwork() {
-      if (!lastRender) return;
-      renderDotsToContext(context, lastRender, currentPalette(), 1);
-    }
-
-    paletteSelect.addEventListener('change', function () {
-      if (lastRender) {
-        drawArtwork();
-        prepareDownload();
-      }
+    [paletteSelect, exportScaleSelect, photoColorToggle, transparentBgToggle, document.getElementById('point-size')].forEach(function (el) {
+      el.addEventListener('change', function () { if (lastRender) { drawArtwork(); prepareDownload(); } });
     });
-
-    if (exportScaleSelect) {
-      exportScaleSelect.addEventListener('change', function () {
-        if (lastRender) {
-          prepareDownload();
-        }
-      });
-    }
 
     compareSlider.addEventListener('input', function () {
-      if (!originalImage) return;
-      const value = Number(compareSlider.value);
-      beforeCanvas.style.display = value >= 100 ? 'none' : 'block';
-      beforeCanvas.style.clipPath = 'inset(0 ' + (100 - value) + '% 0 0)';
+      const v = Number(compareSlider.value);
+      beforeCanvas.style.display = v >= 100 ? 'none' : 'block';
+      beforeCanvas.style.clipPath = 'inset(0 ' + (100 - v) + '% 0 0)';
     });
 
-    function createFallbackWorkerURL() {
-      const blobCode = `
-        self.importScripts('${d3VendorUrl}');
-        self.onmessage = function(event) {
-          const { data, width, height, n, iterations } = event.data;
-          const totalIter = Math.max(1, Number(iterations) || 30);
-          let points = new Float64Array(n * 2);
-          const c = new Float64Array(n * 2);
-          const s = new Float64Array(n);
-
-          for (let i = 0; i < n; ++i) {
-            for (let j = 0; j < 30; ++j) {
-              const x = points[i * 2] = Math.floor(Math.random() * width);
-              const y = points[i * 2 + 1] = Math.floor(Math.random() * height);
-              if (Math.random() < data[y * width + x]) break;
-            }
-          }
-
-          let delaunay = new d3.Delaunay(points);
-
-          for (let k = 0; k < totalIter; ++k) {
-            c.fill(0);
-            s.fill(0);
-
-            let i;
-            for (let y = 0; y < height; ++y) {
-              for (let x = 0; x < width; ++x) {
-                const w = data[y * width + x];
-                i = delaunay.find(x + 0.5, y + 0.5);
-                s[i] += w;
-                c[i * 2] += w * (x + 0.5);
-                c[i * 2 + 1] += w * (y + 0.5);
-              }
-            }
-
-            const w = Math.pow(k + 1, -0.8) * 10;
-            for (let i = 0; i < n; ++i) {
-              const x0 = points[i * 2];
-              const y0 = points[i * 2 + 1];
-              const x1 = s[i] ? c[i * 2] / s[i] : x0;
-              const y1 = s[i] ? c[i * 2 + 1] / s[i] : y0;
-              points[i * 2] = x0 + (x1 - x0) * 1.8 + (Math.random() - 0.5) * w;
-              points[i * 2 + 1] = y0 + (y1 - y0) * 1.8 + (Math.random() - 0.5) * w;
-            }
-
-            delaunay = new d3.Delaunay(points);
-
-            self.postMessage({ points: points, iteration: k });
-          }
-
-          self.postMessage({ points: points, done: true });
-          self.close();
-        };
-      `;
-
-      const blob = new Blob([blobCode], { type: 'application/javascript' });
-      return URL.createObjectURL(blob);
-    }
-
-    function prepareDownload() {
-      if (!lastRender) return;
-      const scale = currentExportScale();
-      const pal = currentPalette();
-      const dims = window.DOTS.getExportDimensions(lastRender.width, lastRender.height, scale);
-      const suffix = scale === 1 ? '' : '-' + scale + 'x';
-
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = dims.width;
-      exportCanvas.height = dims.height;
-      renderDotsToContext(exportCanvas.getContext('2d'), lastRender, pal, scale);
-
-      exportCanvas.toBlob(function(blob) {
-        if (activePngUrl) URL.revokeObjectURL(activePngUrl);
-        activePngUrl = URL.createObjectURL(blob);
-        downloadImage.href = activePngUrl;
-        downloadImage.download = 'stippling' + suffix + '.png';
-        downloadImage.textContent = 'Download PNG (' + dims.width + 'x' + dims.height + ')';
-
-        if (downloadSvg && lastRender) {
-          if (activeSvgUrl) URL.revokeObjectURL(activeSvgUrl);
-          const svg = window.DOTS.buildSvg(lastRender.points, lastRender.width, lastRender.height, lastRender.pointSize, pal, scale);
-          activeSvgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-          downloadSvg.href = activeSvgUrl;
-          downloadSvg.download = 'stippling' + suffix + '.svg';
-          downloadSvg.textContent = 'Download SVG (' + dims.width + 'x' + dims.height + ')';
-        }
-        downloadLink.style.display = 'flex';
+    document.getElementById('copy-share-btn').addEventListener('click', function (e) {
+      const qs = window.DOTS.encodeShareParams({
+        mode: currentMode,
+        palette: paletteSelect.value,
+        density: document.getElementById('points-density').value,
+        iterations: document.getElementById('iterations').value,
+        size: document.getElementById('point-size').value,
+        photoColor: photoColorToggle.checked,
+        transparentBg: transparentBgToggle.checked
       });
-    }
+      const url = window.location.origin + window.location.pathname + qs;
+      try { window.history.replaceState(null, '', qs); } catch (err) { /* ignore */ }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(function () {});
+      }
+      e.target.textContent = 'Preset URL Copied!';
+      setTimeout(function () { e.target.textContent = 'Copy Preset Link'; }, 1600);
+    });
+
+    // Apply URL preset if present & auto-generate built-in sample immediately
+    window.addEventListener('load', function () {
+      const urlCfg = window.DOTS.decodeShareParams(window.location.search);
+      currentMode = urlCfg.mode;
+      paletteSelect.value = urlCfg.palette;
+      if (urlCfg.density) document.getElementById('points-density').value = urlCfg.density;
+      if (urlCfg.iterations) document.getElementById('iterations').value = urlCfg.iterations;
+      if (urlCfg.size) document.getElementById('point-size').value = urlCfg.size;
+      photoColorToggle.checked = urlCfg.photoColor;
+      transparentBgToggle.checked = urlCfg.transparentBg;
+      document.querySelectorAll('#render-modes .mode-btn').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.mode === currentMode);
+      });
+      loadSourceIntoCanvases(buildProceduralSample('eclipse'));
+      startProcessing();
+    });
   </script>
-<p style="text-align:center;font:13px system-ui;margin:18px 0"><a href="https://joe-shenouda.github.io/" style="color:#333">More tools by Joe Shenouda</a></p>
 </body>
 </html>
