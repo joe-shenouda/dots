@@ -48,7 +48,7 @@ test('presets define valid, distinct ranges and unknown names fall back to balan
 test('index.html uses local vendor libraries only (zero external CDN or image hotlinks)', () => {
   const html = read('index.html')
   assert.ok(!html.includes('d3js.org'), 'no external d3js.org references')
-  assert.ok(!html.includes('m.media-amazon.com'), 'no external Amazon image hotlinks')
+  assert.ok(!/m\.media-amazon\.com/.test(html), 'no external Amazon image hotlinks')
   assert.ok(html.includes('src="helpers.js"'))
   assert.ok(html.includes('src="vendor/d3-delaunay.v6.min.js"'))
   assert.ok(fs.statSync(path.join(root, 'vendor', 'd3-delaunay.v6.min.js')).size > 5000)
