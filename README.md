@@ -11,7 +11,9 @@ Turn any photo (or built-in artwork) into publication-grade **geometric vector &
 
 **Live demo:** [joe-shenouda.github.io/dots](https://joe-shenouda.github.io/dots/)
 
-![dots demo](demo.gif)
+![dots - Generative Geometric Art Studio with the Stained Glass render mode and Gold Foil palette](screenshot.png)
+
+![dots demo: switching between Voronoi stipple, stained-glass Voronoi, low-poly mesh and flow ribbons, then a Gold Foil Alpine Moon render](demo.gif)
 
 ## Features
 
