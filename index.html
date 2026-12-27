@@ -176,13 +176,14 @@
     #compare-row[hidden] { display: none; }
     #compare-slider { flex: 1; accent-color: #ff0066; }
     #download-link { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
-    #palette { padding: 6px 8px; border: 2px solid #ff0066; border-radius: 6px; font: inherit; background: #fff; color: #333; }
+    #palette, #export-scale { padding: 6px 8px; border: 2px solid #ff0066; border-radius: 6px; font: inherit; background: #fff; color: #333; }
     #controls button, #start-button, #upload-label, .preset-btn { background: #c20050 !important; color: #ffffff !important; border-color: #9f0040 !important; }
     .preset-btn.active, .preset-btn[aria-pressed="true"] { background: #9f0040 !important; }
+    #cancel-button[hidden] { display: none; }
   </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self' blob:; media-src 'self' blob: https:; font-src 'self' data:; object-src 'none'; base-uri 'self'" />
 <meta name="referrer" content="strict-origin-when-cross-origin" />
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dots - Voronoi Stippling Art Generator", "applicationCategory": "SecurityApplication", "operatingSystem": "Any (web browser)", "url": "https://joe-shenouda.github.io/dots/", "description": "Turn any photo into Voronoi stippling dot art in the browser with palettes, SVG export and offline support.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Joe Shenouda", "url": "https://joe-shenouda.github.io/"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "dots - Voronoi Stippling Art Generator", "applicationCategory": "SecurityApplication", "operatingSystem": "Any (web browser)", "url": "https://joe-shenouda.github.io/dots/", "description": "Turn any photo into Voronoi stippling dot art in the browser with palettes, high-DPI PNG/SVG export and offline support.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Joe Shenouda", "url": "https://joe-shenouda.github.io/"}}</script>
 </head>
 <body>
   <header>
@@ -203,6 +204,7 @@
         <input type="file" id="upload" accept="image/*">
       </label>
       <button id="start-button">Start Processing</button>
+      <button id="cancel-button" type="button" hidden>Cancel</button>
     </div>
     <div id="parameters">
       <div class="parameter">
@@ -225,6 +227,14 @@
           <option value="sunset">Sunset</option>
           <option value="invert">Inverted (white on black)</option>
           <option value="forest">Forest</option>
+        </select>
+      </div>
+      <div class="parameter">
+        <label for="export-scale">Export Scale</label>
+        <select id="export-scale" aria-label="Export resolution scale">
+          <option value="1">1x (Screen)</option>
+          <option value="2">2x (Retina)</option>
+          <option value="4">4x (Print)</option>
         </select>
       </div>
     </div>
@@ -256,9 +266,11 @@
   <script>
     const defaultImageUrl = 'https://m.media-amazon.com/images/M/MV5BMDM4MTJmMjEtYTI4Zi00OGUzLTg1NjUtYzQyZDgwZmM5MGEzXkEyXkFqcGc@._V1_.jpg';
     const d3VendorUrl = new URL('vendor/d3-delaunay.v6.min.js', window.location.href).href;
+    const workerScriptUrl = new URL('stipple.worker.js', window.location.href).href;
     const uploadInput = document.getElementById('upload');
     const uploadLabel = document.getElementById('upload-label');
     const startButton = document.getElementById('start-button');
+    const cancelButton = document.getElementById('cancel-button');
     const canvas = document.getElementById('canvas');
     const context = canvas.getContext('2d');
     const progress = document.getElementById('progress');
@@ -269,6 +281,7 @@
     const compareRow = document.getElementById('compare-row');
     const compareSlider = document.getElementById('compare-slider');
     const paletteSelect = document.getElementById('palette');
+    const exportScaleSelect = document.getElementById('export-scale');
     const downloadSvg = document.getElementById('download-svg');
     const PALETTES = {
       classic: { bg: '#ffffff', dot: '#000000' },
@@ -279,38 +292,50 @@
     };
     let originalImage = null;
     let lastRender = null;
+    let activeWorker = null;
+    let activeWorkerBlobUrl = null;
+    let activePngUrl = null;
+    let activeSvgUrl = null;
     const downloadImage = document.getElementById('download-image');
 
     let imageFile;
     let width, height;
     let imageLoaded = false;
 
+    function loadIntoCanvases(img) {
+      const dims = window.DOTS.clampDimensions(img.width, img.height, 800, 600);
+      width = dims.width;
+      height = dims.height;
+      canvas.width = width;
+      canvas.height = height;
+      context.clearRect(0, 0, width, height);
+      context.drawImage(img, 0, 0, width, height);
+      originalImage = img;
+      beforeCanvas.width = width;
+      beforeCanvas.height = height;
+      beforeContext.clearRect(0, 0, width, height);
+      beforeContext.drawImage(img, 0, 0, width, height);
+      imageLoaded = true;
+      canvas.style.display = 'block';
+    }
+
+    function stopActiveWorker() {
+      if (activeWorker) {
+        activeWorker.terminate();
+        activeWorker = null;
+      }
+      if (activeWorkerBlobUrl) {
+        URL.revokeObjectURL(activeWorkerBlobUrl);
+        activeWorkerBlobUrl = null;
+      }
+      if (cancelButton) cancelButton.hidden = true;
+    }
+
     window.addEventListener('load', () => {
       const img = new Image();
       img.onload = function() {
-        const maxWidth = 800;
-        const maxHeight = 600;
-
-        let imgWidth = img.width;
-        let imgHeight = img.height;
-
-        const widthRatio = maxWidth / imgWidth;
-        const heightRatio = maxHeight / imgHeight;
-        const ratio = Math.min(widthRatio, heightRatio, 1);
-
-        const dims = window.DOTS.clampDimensions(imgWidth, imgHeight, maxWidth, maxHeight);
-        width = dims.width;
-        height = dims.height;
-
-        canvas.width = width;
-        canvas.height = height;
-
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(img, 0, 0, width, height);
+        loadIntoCanvases(img);
         progress.textContent = 'Example image loaded. Click "Start Processing" to begin.';
-        imageLoaded = true;
-
-        canvas.style.display = 'block';
       };
       img.onerror = function() {
         progress.textContent = 'Failed to load example image.';
@@ -321,6 +346,12 @@
 
     startButton.addEventListener('click', handleStartProcessing);
     uploadInput.addEventListener('change', handleImageUpload);
+    if (cancelButton) {
+      cancelButton.addEventListener('click', function () {
+        stopActiveWorker();
+        progress.textContent = 'Processing cancelled.';
+      });
+    }
 
     document.querySelectorAll('#presets .preset-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -343,19 +374,9 @@
         const reader = new FileReader();
         reader.onload = function(e) {
           img.onload = function() {
-            const dims = window.DOTS.clampDimensions(img.width, img.height, 800, 600);
-            width = dims.width;
-            height = dims.height;
-            canvas.width = width;
-            canvas.height = height;
-            context.clearRect(0, 0, canvas.width, canvas.height); 
-            context.drawImage(img, 0, 0);
-            originalImage = img;
-            beforeCanvas.width = width; beforeCanvas.height = height;
-            beforeContext.clearRect(0, 0, width, height);
-            beforeContext.drawImage(img, 0, 0, width, height);
+            stopActiveWorker();
+            loadIntoCanvases(img);
             progress.textContent = 'Image loaded. Ready to start.';
-            imageLoaded = true; 
           };
           img.src = e.target.result;
         };
@@ -370,18 +391,7 @@
       if (!imageLoaded) {
         const img = new Image();
         img.onload = function() {
-          const dims = window.DOTS.clampDimensions(img.width, img.height, 800, 600);
-          width = dims.width;
-          height = dims.height;
-          canvas.width = width;
-          canvas.height = height;
-          context.clearRect(0, 0, canvas.width, canvas.height); 
-          context.drawImage(img, 0, 0);
-          originalImage = img;
-          beforeCanvas.width = width; beforeCanvas.height = height;
-          beforeContext.clearRect(0, 0, width, height);
-          beforeContext.drawImage(img, 0, 0, width, height);
-          imageLoaded = true; 
+          loadIntoCanvases(img);
           startProcessing();
         };
         img.onerror = function() {
@@ -390,6 +400,10 @@
         img.crossOrigin = 'anonymous';
         img.src = defaultImageUrl;
       } else {
+        if (originalImage) {
+          context.clearRect(0, 0, width, height);
+          context.drawImage(originalImage, 0, 0, width, height);
+        }
         startProcessing();
       }
     }
@@ -398,6 +412,8 @@
       const pointsDensity = parseInt(document.getElementById('points-density').value) || 40;
       const iterations = parseInt(document.getElementById('iterations').value) || 30;
       const pointSize = parseFloat(document.getElementById('point-size').value) || 1.5;
+
+      stopActiveWorker();
 
       setTimeout(() => {
         const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
@@ -416,22 +432,34 @@
       }, 0);
     }
 
-    function performVoronoiStippling(data, width, height, pointsDensity, iterations, pointSize) {
-      const n = Math.round(width * height / pointsDensity);
-      const worker = new Worker(createWorkerURL(iterations));
+    function createStippleWorker() {
+      try {
+        return new Worker(workerScriptUrl);
+      } catch (e) {
+        activeWorkerBlobUrl = createFallbackWorkerURL();
+        return new Worker(activeWorkerBlobUrl);
+      }
+    }
+
+    function performVoronoiStippling(data, w, h, pointsDensity, iterations, pointSize) {
+      const n = Math.max(1, Math.round(w * h / pointsDensity));
+      const worker = createStippleWorker();
+      activeWorker = worker;
+      if (cancelButton) cancelButton.hidden = false;
 
       worker.onmessage = function(event) {
+        if (activeWorker !== worker) return;
         const msg = event.data;
         const points = msg.points;
 
         if (points) {
-          lastRender = { points: points, width: width, height: height, pointSize: pointSize };
+          lastRender = { points: points, width: w, height: h, pointSize: pointSize };
           drawArtwork();
 
           if (msg.done) {
             progress.textContent = 'Processing completed.';
             progressBar.value = 100;
-            worker.terminate();
+            stopActiveWorker();
             compareRow.hidden = false;
             compareSlider.value = 100;
             beforeCanvas.style.display = 'none';
@@ -445,36 +473,47 @@
       };
 
       worker.onerror = function(error) {
+        if (activeWorker !== worker) return;
         progress.textContent = 'Error during processing.';
         console.error(error);
-        worker.terminate();
+        stopActiveWorker();
       };
 
-      worker.postMessage({ data: data, width: width, height: height, n: n });
+      worker.postMessage({ data: data, width: w, height: h, n: n, iterations: iterations });
     }
 
     function currentPalette() {
       return PALETTES[paletteSelect.value] || PALETTES.classic;
     }
 
-    function drawArtwork() {
-      if (!lastRender) return;
-      const pal = currentPalette();
-      const points = lastRender.points;
-      const w = lastRender.width;
-      const h = lastRender.height;
-      const ps = lastRender.pointSize;
-      context.fillStyle = pal.bg;
-      context.fillRect(0, 0, w, h);
-      context.beginPath();
+    function currentExportScale() {
+      return window.DOTS.normalizeExportScale(exportScaleSelect ? exportScaleSelect.value : 1);
+    }
+
+    function renderDotsToContext(targetCtx, renderState, pal, scale) {
+      const points = renderState.points;
+      const w = renderState.width;
+      const h = renderState.height;
+      const ps = renderState.pointSize;
+      targetCtx.save();
+      targetCtx.scale(scale, scale);
+      targetCtx.fillStyle = pal.bg;
+      targetCtx.fillRect(0, 0, w, h);
+      targetCtx.beginPath();
       for (let i = 0; i < points.length; i += 2) {
         const x = points[i];
         const y = points[i + 1];
-        context.moveTo(x + ps, y);
-        context.arc(x, y, ps, 0, 2 * Math.PI);
+        targetCtx.moveTo(x + ps, y);
+        targetCtx.arc(x, y, ps, 0, 2 * Math.PI);
       }
-      context.fillStyle = pal.dot;
-      context.fill();
+      targetCtx.fillStyle = pal.dot;
+      targetCtx.fill();
+      targetCtx.restore();
+    }
+
+    function drawArtwork() {
+      if (!lastRender) return;
+      renderDotsToContext(context, lastRender, currentPalette(), 1);
     }
 
     paletteSelect.addEventListener('change', function () {
@@ -484,6 +523,14 @@
       }
     });
 
+    if (exportScaleSelect) {
+      exportScaleSelect.addEventListener('change', function () {
+        if (lastRender) {
+          prepareDownload();
+        }
+      });
+    }
+
     compareSlider.addEventListener('input', function () {
       if (!originalImage) return;
       const value = Number(compareSlider.value);
@@ -491,11 +538,12 @@
       beforeCanvas.style.clipPath = 'inset(0 ' + (100 - value) + '% 0 0)';
     });
 
-    function createWorkerURL(iterations) {
+    function createFallbackWorkerURL() {
       const blobCode = `
         self.importScripts('${d3VendorUrl}');
         self.onmessage = function(event) {
-          const { data, width, height, n } = event.data;
+          const { data, width, height, n, iterations } = event.data;
+          const totalIter = Math.max(1, Number(iterations) || 30);
           let points = new Float64Array(n * 2);
           const c = new Float64Array(n * 2);
           const s = new Float64Array(n);
@@ -510,7 +558,7 @@
 
           let delaunay = new d3.Delaunay(points);
 
-          for (let k = 0; k < ${iterations}; ++k) {
+          for (let k = 0; k < totalIter; ++k) {
             c.fill(0);
             s.fill(0);
 
@@ -550,19 +598,31 @@
     }
 
     function prepareDownload() {
-      canvas.toBlob(function(blob) {
-        const url = URL.createObjectURL(blob);
-        downloadImage.href = url;
+      if (!lastRender) return;
+      const scale = currentExportScale();
+      const pal = currentPalette();
+      const dims = window.DOTS.getExportDimensions(lastRender.width, lastRender.height, scale);
+      const suffix = scale === 1 ? '' : '-' + scale + 'x';
+
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = dims.width;
+      exportCanvas.height = dims.height;
+      renderDotsToContext(exportCanvas.getContext('2d'), lastRender, pal, scale);
+
+      exportCanvas.toBlob(function(blob) {
+        if (activePngUrl) URL.revokeObjectURL(activePngUrl);
+        activePngUrl = URL.createObjectURL(blob);
+        downloadImage.href = activePngUrl;
+        downloadImage.download = 'stippling' + suffix + '.png';
+        downloadImage.textContent = 'Download PNG (' + dims.width + 'x' + dims.height + ')';
+
         if (downloadSvg && lastRender) {
-          const pal = currentPalette();
-          const points = lastRender.points;
-          const parts = [];
-          for (let i = 0; i < points.length; i += 2) {
-            parts.push('<circle cx="' + points[i].toFixed(1) + '" cy="' + points[i + 1].toFixed(1) + '" r="' + lastRender.pointSize + '"/>');
-          }
-          const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + lastRender.width + '" height="' + lastRender.height + '" viewBox="0 0 ' + lastRender.width + ' ' + lastRender.height + '">' +
-            '<rect width="100%" height="100%" fill="' + pal.bg + '"/><g fill="' + pal.dot + '">' + parts.join('') + '</g></svg>';
-          downloadSvg.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          if (activeSvgUrl) URL.revokeObjectURL(activeSvgUrl);
+          const svg = window.DOTS.buildSvg(lastRender.points, lastRender.width, lastRender.height, lastRender.pointSize, pal, scale);
+          activeSvgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          downloadSvg.href = activeSvgUrl;
+          downloadSvg.download = 'stippling' + suffix + '.svg';
+          downloadSvg.textContent = 'Download SVG (' + dims.width + 'x' + dims.height + ')';
         }
         downloadLink.style.display = 'flex';
       });

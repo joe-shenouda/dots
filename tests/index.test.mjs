@@ -71,3 +71,60 @@ test('inline scripts parse without syntax errors', () => {
     assert.doesNotThrow(() => new Function(code))
   }
 })
+
+test('export scale helpers normalize 1x/2x/4x and scale dimensions & SVG output', () => {
+  const { normalizeExportScale, getExportDimensions, buildSvg } = loadHelpers()
+  assert.equal(normalizeExportScale(1), 1)
+  assert.equal(normalizeExportScale('2'), 2)
+  assert.equal(normalizeExportScale(4), 4)
+  assert.equal(normalizeExportScale(99), 1)
+
+  assert.deepEqual({ ...getExportDimensions(400, 300, 2) }, { width: 800, height: 600, scale: 2 })
+  assert.deepEqual({ ...getExportDimensions(400, 300, 4) }, { width: 1600, height: 1200, scale: 4 })
+
+  const svg = buildSvg(new Float64Array([10.25, 20.5, 30, 40]), 400, 300, 2, { bg: '#0b1e3a', dot: '#7dd3fc' }, 4)
+  assert.ok(svg.includes('width="1600" height="1200" viewBox="0 0 400 300"'))
+  assert.ok(svg.includes('fill="#0b1e3a"'))
+  assert.ok(svg.includes('<circle cx="10.3" cy="20.5" r="2"/>'))
+})
+
+test('stipple.worker.js executes Voronoi stippling using vendored d3-delaunay', () => {
+  const messages = []
+  const sandbox = {
+    Math,
+    Float64Array,
+    Number,
+    Error,
+    self: {
+      importScripts(rel) {
+        vm.runInContext(read(rel), sandbox)
+      },
+      postMessage(msg) {
+        messages.push(msg)
+      },
+      close() {}
+    }
+  }
+  sandbox.window = sandbox
+  sandbox.globalThis = sandbox
+  vm.createContext(sandbox)
+  vm.runInContext(read('stipple.worker.js'), sandbox)
+  assert.equal(typeof sandbox.self.onmessage, 'function')
+
+  const data = new Float64Array(16 * 16).fill(0.8)
+  sandbox.self.onmessage({ data: { data, width: 16, height: 16, n: 12, iterations: 2 } })
+  assert.equal(messages.length, 3)
+  assert.equal(messages[0].iteration, 0)
+  assert.equal(messages[1].iteration, 1)
+  assert.equal(messages[2].done, true)
+  assert.equal(messages[2].points.length, 24)
+})
+
+test('index.html exposes export-scale selector, cancel button, and stray list.m3u is absent', () => {
+  const html = read('index.html')
+  assert.ok(html.includes('id="export-scale"'))
+  assert.ok(html.includes('id="cancel-button"'))
+  assert.ok(html.includes('stipple.worker.js'))
+  assert.equal(fs.existsSync(path.join(root, 'list.m3u')), false)
+})
+
