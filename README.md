@@ -5,11 +5,11 @@ Project page: [www.shenouda.nl/dots](https://www.shenouda.nl/dots/).
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/joe-shenouda/joe-shenouda/main/assets/badges/scorecard-dots.svg)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/dots)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![CI](https://github.com/joe-shenouda/dots/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/joe-shenouda/dots/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://joe-shenouda.github.io/dots/)
+[![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://www.shenouda.nl/dots/studio/)
 
 Turn any photo (or built-in artwork) into publication-grade **geometric vector & dot art** 100% offline in your browser — powered by weighted Lloyd Voronoi relaxation (`d3-delaunay` vendored locally, zero external CDNs).
 
-**Live demo:** [joe-shenouda.github.io/dots](https://joe-shenouda.github.io/dots/)
+**Live demo:** [joe-shenouda.github.io/dots](https://www.shenouda.nl/dots/studio/)
 
 ![dots - Generative Geometric Art Studio with the Stained Glass render mode and Gold Foil palette](screenshot.png)
 
