@@ -9,7 +9,7 @@ Project page: [www.shenouda.nl/dots](https://www.shenouda.nl/dots/).
 
 Turn any photo (or built-in artwork) into publication-grade **geometric vector & dot art** 100% offline in your browser — powered by weighted Lloyd Voronoi relaxation (`d3-delaunay` vendored locally, zero external CDNs).
 
-**Live demo:** [joe-shenouda.github.io/dots](https://www.shenouda.nl/dots/studio/)
+**Live demo:** [www.shenouda.nl/dots/studio](https://www.shenouda.nl/dots/studio/)
 
 ![dots - Generative Geometric Art Studio with the Stained Glass render mode and Gold Foil palette](screenshot.png)
 
